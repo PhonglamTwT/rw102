@@ -6,9 +6,9 @@
 <hibernate-configuration>
     <session-factory>
         <property name="connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <property name="connection.url">jdbc:mysql://localhost:3306/rw102</property>
+        <property name="connection.url">jdbc:mysql://localhost:3306/rw_102</property>
         <property name="connection.username">root</property>
-        <property name="connection.password">root</property>
+        <property name="connection.password">123456</property>
 
         <property name="hibernate.hbm2ddl.auto">update</property>
 
@@ -17,9 +17,9 @@
         <property name="highlight_sql">true</property>
         <property name="connection.pool_size">10</property>
 
-        <mapping class="com.entity.Department"/>
-        <mapping class="com.entity.Account"/>
-        <mapping class="com.entity.Group"/>
-        <mapping class="com.entity.GroupAccount"/>
+        <mapping class="org.example.entity.Department"/>
+        <mapping class="org.example.entity.Account"/>
+        <mapping class="org.example.entity.Group"/>
+        <mapping class="org.example.entity.GroupAccount"/>
     </session-factory>
 </hibernate-configuration>
