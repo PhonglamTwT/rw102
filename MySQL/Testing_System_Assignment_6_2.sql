@@ -279,6 +279,6 @@ SELECT d.department_id, d.department_name,
         ELSE COUNT(a.account_id)
     END AS total_user
 FROM department d
-LEFT JOIN account a
+LEFT JOIN account aaccount
 ON d.department_id = a.department_id
 GROUP BY d.department_id;

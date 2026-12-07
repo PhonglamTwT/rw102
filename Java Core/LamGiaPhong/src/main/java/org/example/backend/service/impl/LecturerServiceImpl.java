@@ -1,4 +1,6 @@
 package org.example.backend.service.impl;
 
-public class LecturerServiceImpl {
+import org.example.backend.service.ILecturerService;
+
+public class LecturerServiceImpl implements ILecturerService {
 }

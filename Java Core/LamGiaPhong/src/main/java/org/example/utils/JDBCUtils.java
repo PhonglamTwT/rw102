@@ -1,4 +1,4 @@
-package com.vti.utils;
+package org.example.utils;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -7,12 +7,11 @@ import java.sql.SQLException;
 public class JDBCUtils {
     private Connection connection;
 
-    // hàm kết nối đến DB
     public static Connection getConnection() {
         Connection connection = null;
-        String url = "jdbc:mysql://localhost:3306/rw102";
+        String url = "jdbc:mysql://localhost:3306/student_management";
         String username = "root";
-        String password = "root";
+        String password = "123456";
         try {
             connection = DriverManager.getConnection(url, username, password);
         } catch (SQLException e) {
@@ -21,7 +20,6 @@ public class JDBCUtils {
         return connection;
     }
 
-    // ngắt kết nối
     public static void closeConnection(Connection connection) {
         if (connection != null) {
             try {

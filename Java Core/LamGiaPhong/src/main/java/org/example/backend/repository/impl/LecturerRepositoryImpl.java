@@ -1,4 +1,6 @@
 package org.example.backend.repository.impl;
 
-public class LecturerRepositoryImpl {
+import org.example.backend.repository.ILecturerRepository;
+
+public class LecturerRepositoryImpl implements ILecturerRepository {
 }

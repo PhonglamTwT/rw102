@@ -1,60 +1,79 @@
-package com.vti.utils;
+package org.example.utils;
 
-import com.vti.backend.common.StringCommon;
+import org.example.backend.common.StringCommon;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.Objects;
 import java.util.Scanner;
 
 public class ScannerUtils {
+    private static Scanner sc = new Scanner(System.in);
 
-    private static Scanner scanner = new Scanner(System.in);
-
-    public static String inputText(Integer min, Integer max, String message) {
+    public static String inputString(String prompt) {
         while (true) {
-            String inputText = scanner.nextLine();
-            if (inputText.trim().length() < min || inputText.trim().length() > max) {
-                System.err.println(message);
-                continue;
-            }
-            return inputText;
-        }
-    }
-
-    public static int inputInt(boolean isNegative, Integer min, Integer max, String message) {
-        while (true) {
-            if (!scanner.hasNextInt()) {
-                scanner.nextLine();
-                System.err.println(message);
+            System.out.print(prompt);
+            String input = sc.nextLine().trim();
+            if (input.isEmpty()) {
+                System.err.println("Xin hãy nhập một chuỗi! Hãy nhập lại.");
             } else {
-                int inputInt = scanner.nextInt();
-                scanner.nextLine();
-                if (!isNegative && inputInt < 0) {
-                    System.err.println(message);
-                    continue;
-                }
-                if (Objects.nonNull(min) && inputInt < min) {
-                    System.out.println("Vui lòng nhập số nguyên > " + min);
-                    continue;
-                }
-                if (Objects.nonNull(max) && inputInt > max) {
-                    System.out.println("Vui lòng nhập số nguyên < " + max);
-                    continue;
-                }
-                return inputInt;
+                return input;
             }
         }
     }
 
-    public static String inputEmail() {
+    public static int inputInt(String prompt) {
         while (true) {
-            System.out.println("Nhập email: ");
-            String email = inputText(5, 50, "Độ dài email từ 5- 50 kí tự! Nhập lại:");
-            // a@lgcns.com
-            if (!email.matches(StringCommon.EMAIL_REGEX)) {// dong@gmail.com
-                System.err.println("email không đúng định dạng");
-                continue;
+            try {
+                System.out.print(prompt);
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.err.println("Xin hãy nhập số nguyên! Hãy nhập lại.");
+            }
+        }
+    }
+
+    public static int inputPositiveInt(String prompt) {
+        while (true) {
+            int value = inputInt(prompt);
+            if (value > 0) {
+                return value;
+            }
+            System.err.println("Giá trị phải lớn hơn 0! Hãy nhập lại.");
+        }
+    }
+
+    public static double inputDouble(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                return Double.parseDouble(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.err.println("Dữ liệu phải là số thực! Hãy nhập lại.");
+            }
+        }
+    }
+
+    public static String inputEmail(String prompt) {
+        while (true) {
+            String email = inputString(prompt);
+            if (!email.matches(StringCommon.EMAIL_REGEX)) {
+                System.err.println("Email không đúng định dạng! Hãy nhập lại.");
             } else {
                 return email;
+            }
+        }
+    }
+
+    public static LocalDate inputDate(String prompt) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        while (true) {
+            try {
+                String dateStr = inputString(prompt);
+                return LocalDate.parse(dateStr, formatter);
+            } catch (Exception e) {
+                System.err.println("Ngày tháng không hợp lệ hoặc sai định dạng! Hãy nhập lại theo đúng định dạng yyyy-MM-dd");
             }
         }
     }
