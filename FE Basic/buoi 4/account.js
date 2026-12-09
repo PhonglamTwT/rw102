@@ -1,8 +1,51 @@
 const ACCOUNT_API_URL = "http://localhost:8080/api/v1/accounts";
+const DEPARTMENT_API_URL = "http://localhost:8080/api/v1/departments";
+const POSITION_API_URL = "http://localhost:8080/api/v1/positions";
+
 var idUpdate = -1; // id cần update
 
-// hiển thị danh sách account
+// tải dropdown (nếu là <select>) và hiển thị danh sách account
+loadDepartmentOptions();
+loadPositionOptions();
 loadTable();
+
+function loadDepartmentOptions() {
+  var $el = $("#inputDepartmentId");
+  if (!$el.length || !$el.is("select")) return;
+
+  $.ajax({
+    type: "GET",
+    url: DEPARTMENT_API_URL,
+    dataType: "JSON",
+    success: function (response) {
+      $el.empty().append('<option value="">-- Chọn Department --</option>');
+      for (var i = 0; i < response.length; i++) {
+        $el.append(
+          `<option value="${response[i].id}">${response[i].name}</option>`,
+        );
+      }
+    },
+  });
+}
+
+function loadPositionOptions() {
+  var $el = $("#inputPositionId");
+  if (!$el.length || !$el.is("select")) return;
+
+  $.ajax({
+    type: "GET",
+    url: POSITION_API_URL,
+    dataType: "JSON",
+    success: function (response) {
+      $el.empty().append('<option value="">-- Chọn Position --</option>');
+      for (var i = 0; i < response.length; i++) {
+        $el.append(
+          `<option value="${response[i].id}">${response[i].name}</option>`,
+        );
+      }
+    },
+  });
+}
 
 // hiển thị danh sách account
 function loadTable() {
@@ -17,16 +60,26 @@ function loadTable() {
     success: function (response) {
       var filteredAccounts = response;
 
-      // lọc theo keyword (username, email hoặc fullName chứa keyword)
+      // lọc theo keyword (username, email, fullName, department hoặc position chứa keyword)
       if (keyword !== "") {
         filteredAccounts = response.filter(function (item) {
           var username = (item.username || "").toLowerCase();
           var email = (item.email || "").toLowerCase();
           var fullName = (item.fullName || "").toLowerCase();
+          var deptName =
+            item.department && item.department.name
+              ? String(item.department.name).toLowerCase()
+              : "";
+          var posName =
+            item.position && item.position.name
+              ? String(item.position.name).toLowerCase()
+              : "";
           return (
             username.indexOf(keyword) !== -1 ||
             email.indexOf(keyword) !== -1 ||
-            fullName.indexOf(keyword) !== -1
+            fullName.indexOf(keyword) !== -1 ||
+            deptName.indexOf(keyword) !== -1 ||
+            posName.indexOf(keyword) !== -1
           );
         });
       }
@@ -35,7 +88,7 @@ function loadTable() {
 
       if (filteredAccounts.length === 0) {
         $(".account-table-body").append(
-          '<tr><td colspan="6" class="text-center">No account found!</td></tr>',
+          '<tr><td colspan="7" class="text-center">No account found!</td></tr>',
         );
         return;
       }
@@ -43,6 +96,7 @@ function loadTable() {
       for (var i = 0; i < filteredAccounts.length; i++) {
         var acc = filteredAccounts[i];
         var deptName = acc.department ? acc.department.name : "";
+        var posName = acc.position ? acc.position.name : "";
 
         $(".account-table-body").append(`<tr>
                             <td>${acc.id}</td>
@@ -50,6 +104,7 @@ function loadTable() {
                             <td>${acc.email}</td>
                             <td>${acc.fullName}</td>
                             <td>${deptName}</td>
+                            <td>${posName}</td>
                             <td>
                                 <a class="btn btn-warning" data-toggle="modal" href="#modal-id" onclick="editAccount(${acc.id})">
                                     <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
@@ -93,6 +148,7 @@ function create() {
   var v_email = $("#inputEmail").val().trim();
   var v_fullName = $("#inputFullName").val().trim();
   var v_departmentId = $("#inputDepartmentId").val();
+  var v_positionId = $("#inputPositionId").val();
 
   // - tạo ra 1 object JS khớp với Account entity ở backend
   var newAccount = {
@@ -100,6 +156,7 @@ function create() {
     email: v_email,
     fullName: v_fullName,
     department: v_departmentId ? { id: Number(v_departmentId) } : null,
+    position: v_positionId ? { id: Number(v_positionId) } : null,
   };
 
   // - call api tạo account JSON
@@ -139,6 +196,7 @@ function editAccount(id) {
       $("#inputDepartmentId").val(
         response.department ? response.department.id : "",
       );
+      $("#inputPositionId").val(response.position ? response.position.id : "");
     },
     error: function () {
       // ko tồn tại
@@ -155,12 +213,14 @@ function update() {
   var v_email = $("#inputEmail").val().trim();
   var v_fullName = $("#inputFullName").val().trim();
   var v_departmentId = $("#inputDepartmentId").val();
+  var v_positionId = $("#inputPositionId").val();
 
   var updateAccount = {
     username: v_username,
     email: v_email,
     fullName: v_fullName,
     department: v_departmentId ? { id: Number(v_departmentId) } : null,
+    position: v_positionId ? { id: Number(v_positionId) } : null,
   };
 
   // call API update account
@@ -190,6 +250,7 @@ function resetModal() {
   $("#inputEmail").val("");
   $("#inputFullName").val("");
   $("#inputDepartmentId").val("");
+  $("#inputPositionId").val("");
   idUpdate = -1; // reset lại idUpdate
 }
 
